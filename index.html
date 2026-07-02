@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Check-in — Emocje w Tradingu</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#EEE7DA">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Trade Check-in">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Karla:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
@@ -239,6 +247,7 @@
     <div class="eyebrow">// check-in emocjonalny dla traderów</div>
     <h1>Jak się dziś czujesz<br>przy ekranie?</h1>
     <p class="sub">Badania nad traderami pokazują, że to nie osobowość, a intensywność emocjonalnej reakcji na zyski i straty najsilniej wiąże się z wynikami. Zatrzymaj się na chwilę, zanim klikniesz kolejne zlecenie.</p>
+    <button id="installBtn" class="btn" style="display:none; margin-top:16px;">⬇ Zainstaluj aplikację</button>
   </header>
 
   <nav class="tabs">
@@ -584,6 +593,36 @@
   }
 
   renderJournal();
+
+  // ---------- PWA: install prompt + service worker ----------
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+    });
+  }
+
+  let deferredInstallPrompt = null;
+  const installBtn = document.getElementById('installBtn');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (installBtn) installBtn.style.display = 'inline-flex';
+  });
+
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installBtn.style.display = 'none';
+    });
+  }
+
+  window.addEventListener('appinstalled', () => {
+    if (installBtn) installBtn.style.display = 'none';
+  });
 })();
 </script>
 </body>
