@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Check-in — Emocje w Tradingu</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Karla:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --bg: #EEE7DA;
+    --card: #F8F3EA;
+    --ink: #2E362E;
+    --muted: #8A8272;
+    --line: #DDD3C1;
+
+    --gold: #C99A44;      --gold-soft: rgba(201,154,68,0.15);
+    --sage: #77906E;      --sage-soft: rgba(119,144,110,0.15);
+    --taupe: #93876F;     --taupe-soft: rgba(147,135,111,0.18);
+    --plum: #8C6E80;      --plum-soft: rgba(140,110,128,0.15);
+    --rust: #B96A4E;      --rust-soft: rgba(185,106,78,0.15);
+    --slate: #5F7C8C;     --slate-soft: rgba(95,124,140,0.15);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Karla', sans-serif;
+    min-height:100vh;
+    padding:36px 18px 70px;
+  }
+  .wrap{max-width:640px; margin:0 auto;}
+
+  header.hero{margin-bottom:30px; text-align:center;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--sage); margin-bottom:10px;
+  }
+  h1{
+    font-family:'Fraunces', serif; font-weight:600; font-size:32px; line-height:1.2;
+    margin:0 0 12px; letter-spacing:-0.01em;
+  }
+  .sub{color:var(--muted); font-size:15px; line-height:1.6; max-width:46ch; margin:0 auto;}
+
+  nav.tabs{
+    display:flex; justify-content:center; gap:6px; margin-bottom:30px;
+  }
+  nav.tabs button{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:.04em;
+    background:transparent; border:1px solid var(--line); color:var(--muted);
+    padding:8px 16px; border-radius:20px; cursor:pointer; transition:all .15s ease;
+  }
+  nav.tabs button.active{background:var(--ink); color:var(--card); border-color:var(--ink);}
+  nav.tabs button:not(.active):hover{border-color:var(--sage); color:var(--sage);}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* wheel */
+  .wheel-wrap{display:flex; justify-content:center; margin-bottom:8px;}
+  .wheel{position:relative; width:380px; height:380px; max-width:100%;}
+  .wheel-center{
+    position:absolute; width:130px; height:130px; left:125px; top:125px;
+    border-radius:50%; background:var(--card); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    font-family:'Fraunces', serif; font-size:15px; line-height:1.3; padding:14px;
+    animation: breathe 5s ease-in-out infinite;
+  }
+  @keyframes breathe{
+    0%,100%{ transform:scale(1); box-shadow:0 0 0 0 rgba(119,144,110,0.15); }
+    50%{ transform:scale(1.035); box-shadow:0 0 0 14px rgba(119,144,110,0); }
+  }
+
+  .petal{
+    position:absolute; width:90px; height:90px; border-radius:50%;
+    background:var(--card); border:1px solid var(--line); cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:4px; text-align:center; box-shadow:0 2px 10px rgba(46,54,46,0.05);
+    transition: transform .18s ease, box-shadow .18s ease, opacity .2s ease, border-color .18s ease;
+  }
+  .petal:hover{transform:translateY(-3px); box-shadow:0 10px 22px rgba(46,54,46,0.1);}
+  .petal .ic{font-size:24px; line-height:1;}
+  .petal .lb{font-family:'IBM Plex Mono', monospace; font-size:10px; text-transform:uppercase; letter-spacing:.03em; color:var(--muted);}
+  .petal.active{ border-width:2px; transform:translateY(-3px) scale(1.04); }
+  .wheel.has-selection .petal:not(.active){opacity:.32;}
+
+  .petal.p-top{left:145px; top:5px;}
+  .petal.p-ur{left:266px; top:75px;}
+  .petal.p-lr{left:266px; top:215px;}
+  .petal.p-bottom{left:145px; top:285px;}
+  .petal.p-ll{left:24px; top:215px;}
+  .petal.p-ul{left:24px; top:75px;}
+
+  .petal[data-color="gold"]{ }
+  .petal.active[data-color="gold"]{border-color:var(--gold); background:var(--gold-soft);}
+  .petal.active[data-color="sage"]{border-color:var(--sage); background:var(--sage-soft);}
+  .petal.active[data-color="taupe"]{border-color:var(--taupe); background:var(--taupe-soft);}
+  .petal.active[data-color="plum"]{border-color:var(--plum); background:var(--plum-soft);}
+  .petal.active[data-color="rust"]{border-color:var(--rust); background:var(--rust-soft);}
+  .petal.active[data-color="slate"]{border-color:var(--slate); background:var(--slate-soft);}
+
+  @media (max-width:480px){
+    .wheel{width:100%; height:auto; display:flex; flex-direction:column; gap:10px;}
+    .wheel-center{position:static; width:100%; height:auto; padding:16px; margin-bottom:4px; animation:none;}
+    .petal{
+      position:static; width:100%; height:auto; border-radius:14px;
+      flex-direction:row; justify-content:flex-start; padding:12px 16px; gap:12px;
+    }
+    .petal .lb{font-size:11px;}
+  }
+
+  /* follow-up panels */
+  .followup{
+    margin-top:26px; background:var(--card); border:1px solid var(--line);
+    border-radius:14px; padding:22px; display:none;
+  }
+  .followup.show{display:block; animation: fadeUp .25s ease;}
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .followup .kicker{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; text-transform:uppercase;
+    letter-spacing:.08em; color:var(--muted); margin-bottom:10px;
+  }
+  .followup h3{font-family:'Fraunces', serif; font-size:20px; font-weight:600; margin:0 0 16px;}
+
+  .pill-grid{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:4px;}
+  .pill{
+    font-family:'Karla', sans-serif; font-size:13.5px; padding:9px 14px;
+    border-radius:20px; border:1px solid var(--line); background:var(--bg);
+    cursor:pointer; transition:all .15s ease; color:var(--ink);
+  }
+  .pill:hover{border-color:var(--sage);}
+  .pill.selected{background:var(--ink); color:var(--card); border-color:var(--ink);}
+
+  .advice-box{margin-top:20px; display:none;}
+  .advice-box.show{display:block; animation: fadeUp .25s ease;}
+  .advice-box .badge{
+    display:inline-block; font-family:'IBM Plex Mono', monospace; font-size:10.5px;
+    padding:4px 10px; border-radius:12px; margin-bottom:14px; letter-spacing:.03em;
+  }
+  .advice-box p{line-height:1.65; font-size:14.5px; margin:0 0 12px;}
+  .advice-box p.action{
+    background:var(--bg); border-left:3px solid var(--sage); padding:12px 14px;
+    border-radius:0 8px 8px 0; font-weight:500;
+  }
+  .source-note{font-size:11.5px; color:var(--muted); margin-top:14px; line-height:1.5;}
+
+  textarea{
+    width:100%; margin-top:14px; background:var(--bg); border:1px solid var(--line);
+    border-radius:8px; padding:11px 12px; font-family:'Karla', sans-serif; font-size:13.5px;
+    color:var(--ink); resize:vertical; min-height:64px; outline:none;
+  }
+  textarea:focus{border-color:var(--sage);}
+
+  .row-actions{display:flex; gap:10px; margin-top:16px; align-items:center;}
+  .btn{
+    font-family:'Karla', sans-serif; font-weight:700; font-size:13.5px;
+    background:var(--ink); color:var(--card); border:none; padding:11px 18px;
+    border-radius:8px; cursor:pointer; transition:transform .12s ease, opacity .12s ease;
+  }
+  .btn:hover{transform:translateY(-1px);}
+  .btn.secondary{background:transparent; color:var(--muted); border:1px solid var(--line);}
+  .btn.secondary:hover{color:var(--ink); border-color:var(--ink);}
+  .saved-msg{font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--sage); display:none;}
+  .saved-msg.show{display:inline-flex; align-items:center; gap:6px;}
+
+  /* journal view */
+  .stat-cards{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:22px;}
+  .stat-card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px;
+  }
+  .stat-card .n{font-family:'Fraunces', serif; font-size:26px; font-weight:600;}
+  .stat-card .l{font-family:'IBM Plex Mono', monospace; font-size:10.5px; text-transform:uppercase; color:var(--muted); letter-spacing:.04em; margin-top:2px;}
+
+  .insight-card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; margin-bottom:22px; font-size:14px; line-height:1.6;
+  }
+  .insight-card strong{font-family:'Fraunces', serif; font-weight:600;}
+
+  .bars{margin-bottom:26px;}
+  .bar-row{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+  .bar-row .lb{width:110px; font-size:12.5px; flex-shrink:0; font-family:'IBM Plex Mono', monospace;}
+  .bar-track{flex:1; height:14px; background:var(--bg); border-radius:7px; overflow:hidden;}
+  .bar-fill{height:100%; border-radius:7px; transition:width .4s ease;}
+  .bar-row .ct{width:26px; text-align:right; font-size:12px; color:var(--muted); font-family:'IBM Plex Mono', monospace;}
+
+  .dot-strip{display:flex; gap:6px; margin-bottom:26px; flex-wrap:wrap;}
+  .dot{
+    width:20px; height:20px; border-radius:50%; border:1px solid var(--line);
+    background:var(--bg); flex-shrink:0;
+  }
+  .dot-label{font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--muted); text-align:center; margin-top:4px; width:20px;}
+  .dot-col{display:flex; flex-direction:column; align-items:center;}
+
+  .entry-list{display:flex; flex-direction:column; gap:10px;}
+  .entry{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:13px 15px; display:flex; justify-content:space-between; align-items:flex-start; gap:10px;
+  }
+  .entry .meta{flex:1;}
+  .entry .top-line{display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;}
+  .entry .tag{
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px; padding:2px 9px; border-radius:10px;
+  }
+  .entry .date{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--muted);}
+  .entry .trig{font-size:13px; color:var(--muted);}
+  .entry .note{font-size:13px; margin-top:5px; color:var(--ink);}
+  .entry .del{
+    background:none; border:none; color:var(--muted); cursor:pointer; font-size:16px;
+    line-height:1; padding:2px 4px;
+  }
+  .entry .del:hover{color:var(--rust);}
+
+  .empty-state{
+    text-align:center; padding:50px 20px; color:var(--muted);
+    background:var(--card); border:1px dashed var(--line); border-radius:12px; font-size:14px;
+  }
+
+  .clear-row{text-align:center; margin-top:22px;}
+  .clear-row button{
+    background:none; border:none; color:var(--muted); font-size:12px;
+    font-family:'IBM Plex Mono', monospace; cursor:pointer; text-decoration:underline;
+  }
+  .clear-row button:hover{color:var(--rust);}
+
+  footer{
+    max-width:640px; margin:44px auto 0; text-align:center;
+    color:var(--muted); font-size:11.5px; line-height:1.6; font-family:'IBM Plex Mono', monospace;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">// check-in emocjonalny dla traderów</div>
+    <h1>Jak się dziś czujesz<br>przy ekranie?</h1>
+    <p class="sub">Badania nad traderami pokazują, że to nie osobowość, a intensywność emocjonalnej reakcji na zyski i straty najsilniej wiąże się z wynikami. Zatrzymaj się na chwilę, zanim klikniesz kolejne zlecenie.</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-view="checkin">Check-in</button>
+    <button class="tab-btn" data-view="journal">Mój dziennik</button>
+  </nav>
+
+  <!-- CHECK-IN VIEW -->
+  <section class="view active" id="view-checkin">
+
+    <div class="wheel-wrap">
+      <div class="wheel" id="wheel">
+        <div class="wheel-center">Wybierz emocję, która najlepiej opisuje ten moment</div>
+        <!-- petals injected by JS -->
+      </div>
+    </div>
+
+    <div class="followup" id="followup">
+      <div class="kicker">Krok 2</div>
+      <h3>Co się wydarzyło?</h3>
+      <div class="pill-grid" id="triggerGrid"></div>
+
+      <div class="advice-box" id="adviceBox">
+        <span class="badge" id="adviceBadge"></span>
+        <p id="adviceInsight"></p>
+        <p class="action" id="adviceAction"></p>
+        <div class="source-note">Na podstawie: Lo, Repin, Steenbarger, „Fear and Greed in Financial Markets: A Clinical Study of Day-Traders", AEA Papers and Proceedings, 2005.</div>
+
+        <label style="font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--muted); display:block; margin-top:16px;">Notatka (opcjonalnie)</label>
+        <textarea id="noteInput" placeholder="Np. co konkretnie się stało, jaki miałem plan..."></textarea>
+
+        <div class="row-actions">
+          <button class="btn" id="saveBtn">Zapisz wpis do dziennika</button>
+          <button class="btn secondary" id="resetCheckinBtn">Zacznij od nowa</button>
+          <span class="saved-msg" id="savedMsg">✓ Zapisano</span>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- JOURNAL VIEW -->
+  <section class="view" id="view-journal">
+
+    <div id="journalContent"></div>
+
+    <div class="clear-row" id="clearRow" style="display:none;">
+      <button id="clearAllBtn">Wyczyść cały dziennik</button>
+    </div>
+
+  </section>
+
+</div>
+
+<footer>
+  To narzędzie wspiera samoświadomość podczas tradingu i nie zastępuje profesjonalnego wsparcia psychologicznego.<br>
+  Wszystkie dane zapisywane są wyłącznie lokalnie w Twojej przeglądarce.
+</footer>
+
+<script>
+(function(){
+
+  const EMOTIONS = [
+    {
+      id:'euforia', label:'Euforia', icon:'✨', color:'gold', pos:'p-top',
+      insight:'Traderzy, u których nastrój silniej reagował na zyski, radzili sobie gorzej w dłuższym terminie — w euforii mózg chętniej podejmuje większe ryzyko, niż powinien.',
+      action:'Zanim otworzysz kolejną pozycję: sprawdź, czy jej rozmiar jest taki, jaki zaplanowałbyś dziś rano — czy większy, „bo dziś mi idzie". Jeśli większy, odczekaj 10 minut.'
+    },
+    {
+      id:'spokoj', label:'Spokój', icon:'🌿', color:'sage', pos:'p-ur',
+      insight:'To dobry stan do podejmowania decyzji — ale spokój bywa mylony z obniżoną czujnością. Łatwo wtedy przestać pilnować stop-lossów, „bo przecież wszystko idzie dobrze".',
+      action:'Wykorzystaj ten spokój, żeby na chłodno przejrzeć plan na dziś — nie po to, by zwiększyć ekspozycję, tylko żeby upewnić się, że trzymasz się reguł ustalonych wcześniej.'
+    },
+    {
+      id:'nuda', label:'Nuda', icon:'⏳', color:'taupe', pos:'p-lr',
+      insight:'Nuda często prowadzi do szukania „akcji" tam, gdzie jej nie ma — czyli do wymuszania setupów, które nie spełniają Twoich własnych kryteriów wejścia.',
+      action:'Zanim otworzysz pozycję „żeby coś się działo": zapytaj się, czy wszedłbyś w ten trade, gdybyś nie handlował od tygodnia. Jeśli odpowiedź brzmi „nie" — to nuda mówi, nie strategia.'
+    },
+    {
+      id:'zniechecenie', label:'Zniechęcenie', icon:'🌧️', color:'plum', pos:'p-bottom',
+      insight:'Seria strat potrafi wywołać stan niskiej energii, w którym łatwo przegapić dobrą okazję albo zaniżyć wielkość pozycji poniżej własnego planu — to tak samo kosztowne jak nadmierny entuzjazm, tylko w drugą stronę.',
+      action:'Sprawdź swój plan z dzisiejszego poranka: czy sygnał, który widzisz, spełnia Twoje kryteria wejścia? Jeśli tak — trzymaj się zaplanowanej wielkości pozycji, nawet bez „nastroju do tradingu".'
+    },
+    {
+      id:'zlosc', label:'Złość', icon:'🔥', color:'rust', pos:'p-ll',
+      insight:'To najbardziej ryzykowny stan — silna reakcja emocjonalna na straty koreluje z wyraźnie gorszymi wynikami. Złość często prowadzi do „revenge tradingu": wejścia w pozycję, żeby odbić stratę, a nie dlatego, że rynek daje sygnał.',
+      action:'Zamknij platformę na 5 minut, zanim klikniesz „kup" albo „sprzedaj". Jeśli po 5 minutach setup nadal wygląda dobrze — wróć do niego, ale bez pośpiechu.'
+    },
+    {
+      id:'lek', label:'Lęk', icon:'⚡', color:'slate', pos:'p-ul',
+      insight:'Strach po stracie lub przy dużej zmienności aktywuje szybką, „automatyczną" reakcję emocjonalną, zanim spokojniejsza część mózgu zdąży przeanalizować sytuację — to prosta droga do gorszych decyzji.',
+      action:'Zrób 3 głębokie oddechy i zapytaj się: czy zamknąłbyś tę pozycję, gdybyś patrzył na wykres pierwszy raz, bez wiedzy o dzisiejszej stracie?'
+    }
+  ];
+
+  const TRIGGERS = ['Duży zysk','Duża strata','Seria zysków','Seria strat','Przegapiona okazja','Duża zmienność rynku','Jeszcze nic dziś nie handlowałem/am','Inny powód'];
+
+  const STORAGE_KEY = 'trader_mood_journal_v1';
+
+  // ---------- build wheel ----------
+  const wheel = document.getElementById('wheel');
+  EMOTIONS.forEach(e=>{
+    const el = document.createElement('div');
+    el.className = 'petal ' + e.pos;
+    el.dataset.id = e.id;
+    el.dataset.color = e.color;
+    el.innerHTML = `<span class="ic">${e.icon}</span><span class="lb">${e.label}</span>`;
+    wheel.appendChild(el);
+  });
+
+  const followup = document.getElementById('followup');
+  const triggerGrid = document.getElementById('triggerGrid');
+  const adviceBox = document.getElementById('adviceBox');
+  const adviceBadge = document.getElementById('adviceBadge');
+  const adviceInsight = document.getElementById('adviceInsight');
+  const adviceAction = document.getElementById('adviceAction');
+  const noteInput = document.getElementById('noteInput');
+  const saveBtn = document.getElementById('saveBtn');
+  const savedMsg = document.getElementById('savedMsg');
+  const resetCheckinBtn = document.getElementById('resetCheckinBtn');
+
+  let currentEmotion = null;
+  let currentTrigger = null;
+
+  function colorVar(name){ return getComputedStyle(document.documentElement).getPropertyValue('--'+name).trim(); }
+  function softVar(name){ return getComputedStyle(document.documentElement).getPropertyValue('--'+name+'-soft').trim(); }
+
+  wheel.addEventListener('click', (e)=>{
+    const petal = e.target.closest('.petal');
+    if(!petal) return;
+    const emo = EMOTIONS.find(x=>x.id===petal.dataset.id);
+    selectEmotion(emo);
+  });
+
+  function selectEmotion(emo){
+    currentEmotion = emo;
+    currentTrigger = null;
+    wheel.classList.add('has-selection');
+    wheel.querySelectorAll('.petal').forEach(p=>p.classList.toggle('active', p.dataset.id===emo.id));
+
+    triggerGrid.innerHTML = '';
+    TRIGGERS.forEach(t=>{
+      const pill = document.createElement('div');
+      pill.className = 'pill';
+      pill.textContent = t;
+      pill.addEventListener('click', ()=> selectTrigger(t, pill));
+      triggerGrid.appendChild(pill);
+    });
+
+    followup.classList.add('show');
+    adviceBox.classList.remove('show');
+    savedMsg.classList.remove('show');
+    noteInput.value = '';
+    followup.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  function selectTrigger(t, pillEl){
+    currentTrigger = t;
+    triggerGrid.querySelectorAll('.pill').forEach(p=>p.classList.remove('selected'));
+    pillEl.classList.add('selected');
+
+    adviceBadge.textContent = currentEmotion.label.toUpperCase() + ' · ' + t;
+    adviceBadge.style.background = softVar(currentEmotion.color);
+    adviceBadge.style.color = colorVar(currentEmotion.color);
+    adviceInsight.textContent = currentEmotion.insight;
+    adviceAction.textContent = currentEmotion.action;
+    adviceBox.classList.add('show');
+    savedMsg.classList.remove('show');
+    adviceBox.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  resetCheckinBtn.addEventListener('click', ()=>{
+    currentEmotion = null; currentTrigger = null;
+    wheel.classList.remove('has-selection');
+    wheel.querySelectorAll('.petal').forEach(p=>p.classList.remove('active'));
+    followup.classList.remove('show');
+  });
+
+  saveBtn.addEventListener('click', ()=>{
+    if(!currentEmotion || !currentTrigger) return;
+    const entries = loadEntries();
+    entries.push({
+      id: Date.now(),
+      ts: new Date().toISOString(),
+      emotionId: currentEmotion.id,
+      trigger: currentTrigger,
+      note: noteInput.value.trim()
+    });
+    saveEntries(entries);
+    savedMsg.classList.add('show');
+  });
+
+  function loadEntries(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }catch(e){ return []; }
+  }
+  function saveEntries(entries){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); }catch(e){}
+    renderJournal();
+  }
+
+  // ---------- tabs ----------
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const view = btn.dataset.view;
+      document.getElementById('view-checkin').classList.toggle('active', view==='checkin');
+      document.getElementById('view-journal').classList.toggle('active', view==='journal');
+      if(view==='journal') renderJournal();
+    });
+  });
+
+  // ---------- journal render ----------
+  const journalContent = document.getElementById('journalContent');
+  const clearRow = document.getElementById('clearRow');
+
+  function emoById(id){ return EMOTIONS.find(e=>e.id===id); }
+
+  function fmtDate(iso){
+    const d = new Date(iso);
+    return d.toLocaleDateString('pl-PL', {day:'2-digit', month:'2-digit'}) + ' · ' +
+           d.toLocaleTimeString('pl-PL', {hour:'2-digit', minute:'2-digit'});
+  }
+
+  function renderJournal(){
+    const entries = loadEntries().slice().sort((a,b)=> new Date(b.ts) - new Date(a.ts));
+
+    if(entries.length === 0){
+      journalContent.innerHTML = `<div class="empty-state">Twój dziennik jest jeszcze pusty. Wróć do zakładki „Check-in", wybierz emocję i zapisz pierwszy wpis — po kilku tygodniach zobaczysz tu swoje wzorce.</div>`;
+      clearRow.style.display = 'none';
+      return;
+    }
+    clearRow.style.display = 'block';
+
+    // counts per emotion
+    const counts = {};
+    entries.forEach(e=>{ counts[e.emotionId] = (counts[e.emotionId]||0)+1; });
+    const total = entries.length;
+
+    // top emotion + its top trigger
+    const topEmoId = Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
+    const topEmo = emoById(topEmoId);
+    const triggerCountsForTop = {};
+    entries.filter(e=>e.emotionId===topEmoId).forEach(e=>{
+      triggerCountsForTop[e.trigger] = (triggerCountsForTop[e.trigger]||0)+1;
+    });
+    const topTrigger = Object.keys(triggerCountsForTop).sort((a,b)=>triggerCountsForTop[b]-triggerCountsForTop[a])[0];
+    const topTriggerCount = triggerCountsForTop[topTrigger];
+    const topEmoCount = counts[topEmoId];
+
+    // stat cards
+    const uniqueDays = new Set(entries.map(e=> new Date(e.ts).toDateString())).size;
+
+    let html = '';
+    html += `<div class="stat-cards">
+      <div class="stat-card"><div class="n">${total}</div><div class="l">Wpisów łącznie</div></div>
+      <div class="stat-card"><div class="n">${uniqueDays}</div><div class="l">Dni z check-inem</div></div>
+    </div>`;
+
+    html += `<div class="insight-card">
+      Najczęściej zapisywana emocja to <strong>${topEmo.icon} ${topEmo.label}</strong> (${topEmoCount} z ${total} wpisów)${topTrigger ? `, najczęściej po: <strong>${topTrigger.toLowerCase()}</strong> (${topTriggerCount}×)` : ''}.
+      ${['zlosc','lek','zniechecenie'].includes(topEmoId) ? ' Warto zwrócić na to szczególną uwagę — to jeden ze stanów silniej powiązanych z gorszymi decyzjami.' : ''}
+    </div>`;
+
+    // frequency bars
+    html += `<div class="bars">`;
+    EMOTIONS.forEach(e=>{
+      const c = counts[e.id] || 0;
+      const pct = total ? Math.round((c/total)*100) : 0;
+      html += `<div class="bar-row">
+        <span class="lb">${e.icon} ${e.label}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${colorVar(e.color)};"></div></div>
+        <span class="ct">${c}</span>
+      </div>`;
+    });
+    html += `</div>`;
+
+    // last 14 days dot strip
+    const days = [];
+    for(let i=13;i>=0;i--){
+      const d = new Date();
+      d.setDate(d.getDate()-i);
+      days.push(d);
+    }
+    html += `<div class="kicker" style="font-family:'IBM Plex Mono', monospace; font-size:11px; text-transform:uppercase; color:var(--muted); letter-spacing:.06em; margin-bottom:10px;">Ostatnie 14 dni</div>`;
+    html += `<div class="dot-strip">`;
+    days.forEach(d=>{
+      const dayEntries = entries.filter(e=> new Date(e.ts).toDateString() === d.toDateString());
+      let style = '';
+      let title = d.toLocaleDateString('pl-PL', {day:'2-digit', month:'2-digit'}) + ': brak wpisu';
+      if(dayEntries.length){
+        const lastEmo = emoById(dayEntries[0].emotionId);
+        style = `background:${colorVar(lastEmo.color)}; border-color:${colorVar(lastEmo.color)};`;
+        title = d.toLocaleDateString('pl-PL', {day:'2-digit', month:'2-digit'}) + ': ' + dayEntries.map(e=>emoById(e.emotionId).label).join(', ');
+      }
+      html += `<div class="dot-col"><div class="dot" style="${style}" title="${title}"></div><div class="dot-label">${d.getDate()}</div></div>`;
+    });
+    html += `</div>`;
+
+    // entry list
+    html += `<div class="kicker" style="font-family:'IBM Plex Mono', monospace; font-size:11px; text-transform:uppercase; color:var(--muted); letter-spacing:.06em; margin-bottom:10px;">Historia wpisów</div>`;
+    html += `<div class="entry-list">`;
+    entries.forEach(e=>{
+      const emo = emoById(e.emotionId);
+      html += `<div class="entry" data-id="${e.id}">
+        <div class="meta">
+          <div class="top-line">
+            <span class="tag" style="background:${softVar(emo.color)}; color:${colorVar(emo.color)};">${emo.icon} ${emo.label}</span>
+            <span class="date">${fmtDate(e.ts)}</span>
+          </div>
+          <div class="trig">${escapeHtml(e.trigger)}</div>
+          ${e.note ? `<div class="note">${escapeHtml(e.note)}</div>` : ''}
+        </div>
+        <button class="del" data-del="${e.id}" title="Usuń wpis">✕</button>
+      </div>`;
+    });
+    html += `</div>`;
+
+    journalContent.innerHTML = html;
+
+    journalContent.querySelectorAll('[data-del]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const id = Number(btn.dataset.del);
+        const remaining = loadEntries().filter(e=> e.id !== id);
+        saveEntries(remaining);
+      });
+    });
+  }
+
+  document.getElementById('clearAllBtn').addEventListener('click', ()=>{
+    if(confirm('Na pewno wyczyścić cały dziennik? Tej operacji nie można cofnąć.')){
+      saveEntries([]);
+    }
+  });
+
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = String(str);
+    return div.innerHTML;
+  }
+
+  renderJournal();
+})();
+</script>
+</body>
+</html>
